@@ -5,12 +5,23 @@ import { MessageList } from "@/components/ui/message-list";
 import { PromptSuggestions } from "@/components/ui/prompt-suggestions";
 import { useSendAudioStream } from "@/service/sent-audio-stream";
 import { useSendMessageStream } from "@/service/sent-message-stream";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const ChatDemo = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [value, setValue] = useState<string>("");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [containerHeight, setContainerHiehgt] = useState<number>(0);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (containerRef) {
+      containerRef.current?.scrollTo({
+        top: containerRef.current.scrollHeight,
+      });
+    }
+  }, [messages]);
 
   const {
     isStreaming: isTextStreaming,
@@ -73,7 +84,11 @@ const ChatDemo = () => {
           ),
         );
       },
-      onMetadata: (meta) => console.log("META:", meta),
+      onMetadata: (meta) => {
+        setMessages((prev) =>
+          prev.map((msg) => (msg.id === assistantId ? { ...msg, meta } : msg)),
+        );
+      },
       onDone: (final) => {
         setMessages((prev) =>
           prev.map((msg) =>
@@ -103,7 +118,7 @@ const ChatDemo = () => {
       ...prev,
       {
         id: userId,
-        content: "[Audio message]",
+        content: "🎤 Voice message",
         role: "user",
         createdAt: new Date().toISOString(),
       },
@@ -128,7 +143,11 @@ const ChatDemo = () => {
               : msg,
           ),
         ),
-      onMetadata: (meta) => console.log("AUDIO META:", meta),
+      onMetadata: (meta) => {
+        setMessages((prev) =>
+          prev.map((msg) => (msg.id === assistantId ? { ...msg, meta } : msg)),
+        );
+      },
       onDone: (final) =>
         setMessages((prev) =>
           prev.map((msg) =>
@@ -138,24 +157,33 @@ const ChatDemo = () => {
     });
   };
 
+  const handleHeightChange = (height: number) => [setContainerHiehgt(height)];
+
   return (
-    <div className="flex flex-col h-screen w-screen p-5">
-      <ChatContainer className="container mx-auto max-w-4xl grow">
+    <div
+      ref={containerRef}
+      className="flex flex-col h-screen w-screen p-5 bg-[#FFFBE9] overflow-auto"
+    >
+      <ChatContainer
+        className="flex flex-col relative container mx-auto max-w-4xl grow mb-40"
+        style={{ marginBottom: containerHeight }}
+      >
         {isEmpty && (
           <PromptSuggestions
             label="Try these prompts ✨"
             append={handleAppendPrompt}
             suggestions={[
-              "What is the capital of France?",
-              "Who won the 2022 FIFA World Cup?",
-              "Give me a vegan lasagna recipe for 3 people.",
+              "ഹാലിബട്ട് ഒരു കിലോയ്ക്ക് എത്ര വില?",
+              "Do you have mahi-mahi available?",
+              "你能告诉我每种鱼有多少公斤吗?",
             ]}
           />
         )}
 
         {!isEmpty && (
-          <ChatMessages messages={messages}>
+          <ChatMessages>
             <MessageList
+              showTimeStamps={false}
               messages={messages}
               isTyping={
                 (isTextStreaming && fullReplyText === "") ||
@@ -165,15 +193,14 @@ const ChatDemo = () => {
           </ChatMessages>
         )}
 
-        <ChatForm className="mt-auto" handleSubmit={handleSubmit}>
+        <ChatForm handleSubmit={handleSubmit}>
           <MessageInput
             value={value}
-            onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-              setValue(e.target.value)
-            }
+            onChange={(e) => setValue(e.target.value)}
             stop={stop}
             isGenerating={isTextStreaming || isAudioStreaming}
-            transcribeAudio={handleTranscribeAudio}
+            transcribeAudio={handleTranscribeAudio as any}
+            onHeightChange={handleHeightChange}
           />
         </ChatForm>
       </ChatContainer>

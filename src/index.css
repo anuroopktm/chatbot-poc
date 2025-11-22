@@ -133,3 +133,18 @@ box-sizing: border-box;
     @apply bg-background text-foreground;
   }
 }
+
+textarea::-webkit-scrollbar {
+  width: 3px;
+}
+
+textarea::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 10px;
+}
+
+textarea {
+  scrollbar-width: thin;       /* Firefox */
+  scrollbar-color: #bbb transparent;
+}
+

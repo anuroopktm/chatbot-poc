@@ -1,5 +1,3 @@
-"use client";
-
 import { AudioVisualizer } from "@/components/ui/audio-visualizer";
 import { Button } from "@/components/ui/button";
 import { useAudioRecording } from "@/hooks/use-audio-recording";
@@ -17,6 +15,7 @@ interface MessageInputBaseProps
   isGenerating: boolean;
   enableInterrupt?: boolean;
   transcribeAudio?: (blob: Blob) => Promise<string>;
+  onHeightChange: (height: number) => void;
 }
 
 export function MessageInput({
@@ -28,6 +27,7 @@ export function MessageInput({
   isGenerating,
   enableInterrupt = true,
   transcribeAudio,
+  onHeightChange,
   ...props
 }: MessageInputBaseProps) {
   const {
@@ -57,41 +57,43 @@ export function MessageInput({
   useEffect(() => {
     if (textAreaRef.current) {
       setTextAreaHeight(textAreaRef.current.offsetHeight);
+      if (textAreaRef.current.offsetHeight !== textAreaHeight) {
+        onHeightChange(textAreaRef.current.offsetHeight);
+      }
     }
   }, [props.value]);
 
   useAutosizeTextArea({
     ref: textAreaRef,
-    maxHeight: 240,
+    maxHeight: 360,
     borderWidth: 1,
     dependencies: [props.value],
   });
 
   return (
-    <div className="relative flex w-full">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 flex w-full max-w-4xl">
       <RecordingPrompt
         isVisible={isRecording}
         onStopRecording={stopRecording}
       />
 
-      <div className="relative flex w-full items-center space-x-2">
-        <div className="relative flex-1">
-          <textarea
-            value={props.value}
-            aria-label="Write your prompt here"
-            placeholder={placeholder}
-            ref={textAreaRef}
-            onKeyDown={onKeyDown}
-            onChange={props.onChange}
-            className={cn(
-              "z-10 w-full grow resize-none rounded-xl border border-input bg-background p-3 pr-24 text-sm ring-offset-background transition-[border] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
-              className,
-            )}
-          />
-        </div>
+      <div className="relative flex-1 flex flex-col-reverse">
+        <textarea
+          value={props.value}
+          aria-label="Write your prompt here"
+          placeholder={placeholder}
+          ref={textAreaRef}
+          onKeyDown={onKeyDown}
+          style={{ height: textAreaHeight }}
+          onChange={props.onChange}
+          className={cn(
+            "z-10 w-full border-4 rounded-2xl shadow-xl border-[#E3CAA5]/50 grow h-full resize-none bg-background p-5 pr-24 text-base font-semibold focus:outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+            className,
+          )}
+        />
       </div>
 
-      <div className="absolute right-3 top-3 z-20 flex gap-2.5">
+      <div className="absolute right-5 top-5 z-20 flex gap-2.5">
         {isSpeechSupported && (
           <Button
             type="button"

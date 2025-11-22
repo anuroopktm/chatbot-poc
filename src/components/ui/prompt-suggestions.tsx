@@ -12,17 +12,17 @@ export function PromptSuggestions({
   suggestions,
 }: PromptSuggestionsProps) {
   return (
-    <div className="space-y-6 my-auto">
+    <div className="space-y-10 my-auto">
       <h2 className="text-center text-2xl font-bold">{label}</h2>
-      <div className="flex gap-6 text-sm">
+      <div className="flex gap-5 text-sm">
         {suggestions.map((suggestion) => (
           <Button
             key={suggestion}
-            variant="outline"
+            variant="ghost"
             onClick={() => append(suggestion)}
-            className="h-max flex-1 rounded-xl border bg-background p-4 hover:bg-muted"
+            className="text-base h-auto flex-1 p-5 hover:bg-[#CEAB93]/30 whitespace-normal"
           >
-            <p>{suggestion}</p>
+            {suggestion}
           </Button>
         ))}
       </div>

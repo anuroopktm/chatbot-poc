@@ -170,7 +170,7 @@ const ChatDemo = () => {
       >
         {isEmpty && (
           <PromptSuggestions
-            label="Try these prompts ✨"
+            label="Let’s Get Started ✨"
             append={handleAppendPrompt}
             suggestions={[
               "ഹാലിബട്ട് ഒരു കിലോയ്ക്ക് എത്ര വില?",

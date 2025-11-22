@@ -20,7 +20,7 @@ export function PromptSuggestions({
             key={suggestion}
             variant="ghost"
             onClick={() => append(suggestion)}
-            className="text-base h-auto flex-1 p-5 hover:bg-[#CEAB93]/30 whitespace-normal"
+            className="text-base h-auto flex-1 p-5 hover:bg-[#CEAB93]/10 whitespace-normal"
           >
             {suggestion}
           </Button>
